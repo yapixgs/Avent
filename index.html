@@ -59,7 +59,14 @@
             analyzer.getByteFrequencyData(data);
 
             ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
-
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, canvas.height / 2, 80, 0, Math.PI  * 2);
+            ctx.fillStyle = "black";
+            ctx.fill();
+            ctx.strokeStyle = "purple";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle("white");
             const barWidth = canvas.width / data.length; // define a bar width
 
             for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
