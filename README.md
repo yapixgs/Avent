@@ -1,4 +1,5 @@
-# Yapix GS Avent project repo
+# YapixGS — Hack Club Advent
 
-## List of project :
-- "Black Hole" an audio visualization website
+My projects for Hack Club Advent 2026.
+
+## Projects
