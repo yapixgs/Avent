@@ -1,13 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <style>
+        body {
+            background-color: #060510;
+            color: white;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            gap: 20px;
+        }
+    </style>
     <meta charset="UTF-8">
-    <title>Audio Visualizer</title>
+    <title>Back Hole Audio Visualizer</title>
 </head>
 <body>
+    <h1>Black Hole</h1>
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
+    <canvas id="canvas" width="800" height="500"></canvas>
 
     <script>
         const file = document.getElementById("file"); // file uploader
