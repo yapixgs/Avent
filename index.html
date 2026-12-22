@@ -46,7 +46,7 @@
             source.connect(analyzer); // connect analyzer to the audio
             analyzer.connect(audioCtx.destination); // send to your speakers
 
-            analyzer.fftSize = 128; // scary fast fourier transform, the math that lets this happen
+            analyzer.fftSize = 1024; // scary fast fourier transform, the math that lets this happen
 
             data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
 
@@ -59,14 +59,16 @@
             analyzer.getByteFrequencyData(data);
 
             ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
+            const bass = (data[1] + data[2] + data[3]) / 3;
+            const radius = 80 + (bass / 255) * 40;
             ctx.beginPath();
-            ctx.arc(canvas.width / 2, canvas.height / 2, 80, 0, Math.PI  * 2);
+            ctx.arc(canvas.width / 2, canvas.height / 2, radius, 0, Math.PI  * 2);
             ctx.fillStyle = "black";
             ctx.fill();
             ctx.strokeStyle = "purple";
             ctx.lineWidth = 3;
             ctx.stroke();
-            ctx.fillStyle("white");
+            ctx.fillStyle = "white";
             const barWidth = canvas.width / data.length; // define a bar width
 
             for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
