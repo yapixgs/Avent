@@ -27,7 +27,7 @@
         const file = document.getElementById("file"); // file uploader
         const audio = document.getElementById("audio"); // you play audio through this
         const canvas = document.getElementById("canvas"); // the tag we draw our visualizer to
-        const ctx = canvas.getContext("2d"); // allows us to draw to the canvas// Javascript goes here later!
+        const ctx = canvas.getContext("2d"); // allows us to draw to the canvas// JavaScript goes here later!
 
         file.onchange = () => { // makes the function run whenever you upload a file
         if (!file.files.length) return; // only run if a file was selected
@@ -69,18 +69,15 @@
             ctx.lineWidth = 3;
             ctx.stroke();
             ctx.fillStyle = "white";
-            const barWidth = canvas.width / data.length; // define a bar width
-
-            for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-                const height = data[i];
-
-                ctx.fillRect(
-                    i * barWidth,
-                    canvas.height - height,
-                    barWidth - 1,
-                    height
-                ); // create one bar!
+            ctx.save();
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            const barCount = 64
+            const angle = (Math.PI * 2) / barCount
+            for (let i = 0; i < barCount; i++) {
+                ctx.fillRect(-2, -radius - 10, 4, -50);
+                ctx.rotate(angle)
             }
+            ctx.restore();
             requestAnimationFrame(draw);
         }
     </script>
