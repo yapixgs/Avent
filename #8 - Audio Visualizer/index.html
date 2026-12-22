@@ -162,15 +162,34 @@
             return peak / 255;
         }
 
-        function drawRing(ring, level, time) {
+        let progress = 0;
+        let lastFrame = 0;
+        let lastSound = -Infinity;
+
+        function updateRings(levels) {
+            const now = performance.now();
+            const elapsed = Math.min(now - lastFrame, 50);
+            lastFrame = now;
+
+            // Ignore background noise and bridge short gaps between beats.
+            if (Math.max(...levels) > 0.12) lastSound = now;
+            const active = !audio.paused && now - lastSound < 160;
+            const step = active ? elapsed / 450 : -elapsed / 600;
+            progress = Math.max(0, Math.min(1, progress + step));
+            return progress * progress * (3 - 2 * progress);
+        }
+
+        function drawRing(ring, level, time, visibility) {
             const core = ring === rings[0];
+            ctx.globalAlpha = visibility;
             const phase = time * 2 + ring.waves;
             ctx.beginPath();
             for (let i = 0; i < 240; i++) {
                 const angle = i * 2 * Math.PI / 240;
                 const wave = 10 * Math.sin(angle * ring.waves + phase)
                            + 5 * Math.sin(angle * (ring.waves + 2) - phase);
-                const radius = ring.radius + level * (8 + wave);
+                const target = ring.radius + level * (8 + wave);
+                const radius = rings[0].radius + (target - rings[0].radius) * visibility;
                 const x = radius * Math.cos(angle);
                 const y = radius * Math.sin(angle);
                 if (i === 0) ctx.moveTo(x, y);
@@ -195,15 +214,21 @@
         function draw() {
             cancelAnimationFrame(frame);
             if (analyzer) analyzer.getByteFrequencyData(data);
+            const levels = rings.map(bandLevel);
+            const visibility = updateRings(levels);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.save();
             ctx.translate(canvas.width / 2, canvas.height / 2);
             ctx.scale(2, 2);
-            for (const ring of rings) {
-                drawRing(ring, bandLevel(ring), audio.currentTime);
+            // Draw the core last so the outer rings slide behind it.
+            if (visibility > 0) {
+                for (let i = rings.length - 1; i > 0; i--) {
+                    drawRing(rings[i], levels[i], audio.currentTime, visibility);
+                }
             }
+            drawRing(rings[0], levels[0], audio.currentTime, 1);
             ctx.restore();
-            if (!audio.paused) frame = requestAnimationFrame(draw);
+            if (!audio.paused || progress > 0) frame = requestAnimationFrame(draw);
         }
         draw();
     </script>
